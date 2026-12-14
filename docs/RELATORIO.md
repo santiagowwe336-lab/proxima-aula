@@ -30,7 +30,9 @@ O que o fluxo de ponta a ponta percorre:
 
 ## No Supabase real (projeto `proxima-aula`, São Paulo)
 
-- Migrações aplicadas: `inicial`, `demonstracao` e `demonstracao_dias_uteis`.
+- Migrações aplicadas: `inicial`, `demonstracao`, `demonstracao_dias_uteis` e `convite_nao_guardado`.
+- Primeiro uso real (14/12): o cadastro com convite, o perfil criado automaticamente, a turma, as chamadas, as notas, o histórico de correção e a demonstração ficaram registrados sem erros de servidor.
+- Problema encontrado nesse uso e corrigido: o Supabase Auth regrava os metadados logo após o cadastro, e o código de convite ficava guardado na conta. Agora ele é removido também nessas gravações, e o registro existente foi limpo.
 - Simulação desfeita no final: a conta A viu as 36 notas dela, a conta B viu 0 e o acesso anônimo foi bloqueado.
 - Alertas de segurança do Supabase: só um, intencional. A função `excluir_minha_conta` roda com privilégio elevado e o usuário logado pode chamá-la, mas ela apaga apenas a conta de quem chama.
 

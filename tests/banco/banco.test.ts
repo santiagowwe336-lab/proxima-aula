@@ -108,6 +108,11 @@ describe('contas', () => {
       const id = await novoUsuario({ nome: 'Com convite', convite: 'PILOTO-2027' });
       const u = (await c.query('select raw_user_meta_data from auth.users where id = $1', [id])).rows[0];
       expect(u.raw_user_meta_data).toEqual({ nome: 'Com convite' });
+      // como o Supabase Auth faz: regrava os metadados e copia para a identidade — o código continua fora
+      await c.query(`update auth.users set raw_user_meta_data = raw_user_meta_data || '{"convite":"PILOTO-2027"}' where id = $1`, [id]);
+      await c.query(`insert into auth.identities (user_id, identity_data) values ($1, '{"sub":"x","convite":"PILOTO-2027"}')`, [id]);
+      expect((await c.query('select raw_user_meta_data from auth.users where id = $1', [id])).rows[0].raw_user_meta_data).toEqual({ nome: 'Com convite' });
+      expect((await c.query('select identity_data from auth.identities where user_id = $1', [id])).rows[0].identity_data).toEqual({ sub: 'x' });
       // o navegador não consegue ler o código
       await expect(comoUsuario(id, (cc) => cc.query('select * from privado.configuracao'))).rejects.toThrow(/permission denied/);
     } finally {
